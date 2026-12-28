@@ -1,13 +1,6 @@
 {{ define "main" }}
 <article class="post">
   <a class="back-link" href="{{ "/posts/" | relURL }}">← All posts</a>
-  {{ with .Params.cover }}{{ with $.Resources.GetMatch . }}
-  {{- $sm := .Resize "800x webp q80" -}}
-  {{- $sm = resources.Copy (printf "img/%s" (path.Base $sm.RelPermalink)) $sm -}}
-  {{- $lg := .Resize "1400x webp q75" -}}
-  {{- $lg = resources.Copy (printf "img/%s" (path.Base $lg.RelPermalink)) $lg -}}
-  <img class="post-cover" src="{{ $sm.RelPermalink }}" srcset="{{ $sm.RelPermalink }} 800w, {{ $lg.RelPermalink }} 1400w" sizes="(max-width: 848px) 100vw, 800px" alt="{{ $.Title }}" width="{{ $sm.Width }}" height="{{ $sm.Height }}" decoding="async">
-  {{ end }}{{ end }}
   <header>
     <h1>{{ .Title }}</h1>
     {{ with .Params.subtitle }}<p class="subtitle">{{ . }}</p>{{ end }}
@@ -17,6 +10,13 @@
       {{- with .Params.author }} · {{ . }}{{ end }}
     </p>
   </header>
+  {{ with .Params.cover }}{{ with $.Resources.GetMatch . }}
+  {{- $sm := .Resize "800x webp q80" -}}
+  {{- $sm = resources.Copy (printf "img/%s" (path.Base $sm.RelPermalink)) $sm -}}
+  {{- $lg := .Resize "1400x webp q75" -}}
+  {{- $lg = resources.Copy (printf "img/%s" (path.Base $lg.RelPermalink)) $lg -}}
+  <div class="post-cover-wrap"><img class="post-cover" src="{{ $sm.RelPermalink }}" srcset="{{ $sm.RelPermalink }} 800w, {{ $lg.RelPermalink }} 1400w" sizes="(max-width: 688px) calc(100vw - 48px), 640px" alt="{{ $.Title }}" width="{{ $sm.Width }}" height="{{ $sm.Height }}" decoding="async"></div>
+  {{ end }}{{ end }}
   {{ with .TableOfContents }}<div class="toc"><div class="toc-title">Contents</div>{{ . }}</div>{{ end }}
   <div class="prose">{{ .Content }}</div>
 

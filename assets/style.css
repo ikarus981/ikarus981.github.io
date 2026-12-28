@@ -1,7 +1,7 @@
 /* Palette lifted from hugo-PaperMod (adityatelange) */
 :root {
   --gap: 24px;
-  --main-width: 800px;
+  --main-width: 640px;
   --radius: 8px;
 
   --theme: rgb(255, 255, 255);
@@ -15,11 +15,40 @@
   --code-block-bg: rgb(28, 29, 33);
   --code-border: transparent;
 
+  /* Page-transition curtain: follows the active theme so dark stays dark and
+     light stays light (no black flash on the white theme, no white flash on dark).
+     The light sheet is slightly off-white with a rule so it reads as a sheet
+     against the pure-white page instead of disappearing into it. */
+  --curtain-bg: #f2f3f0;
+  --curtain-fg: rgb(30, 30, 30);
+  --curtain-rule: rgba(30, 30, 30, 0.16);
+  --curtain-mark-rule: rgb(30, 30, 30);
+
   color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  --theme: rgb(29, 30, 32);
+  --entry: rgb(46, 46, 51);
+  --primary: rgb(218, 218, 219);
+  --secondary: rgb(155, 156, 157);
+  --tertiary: rgb(65, 66, 68);
+  --content: rgb(196, 196, 197);
+  --border: rgb(51, 51, 51);
+  --code-bg: rgb(55, 56, 62);
+  --code-block-bg: rgb(46, 47, 52);
+  --code-border: rgba(255, 255, 255, 0.09);
+
+  --curtain-bg: #131418;
+  --curtain-fg: rgb(233, 234, 238);
+  --curtain-rule: rgba(233, 234, 238, 0.14);
+  --curtain-mark-rule: rgb(233, 234, 238);
+
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --theme: rgb(29, 30, 32);
     --entry: rgb(46, 46, 51);
     --primary: rgb(218, 218, 219);
@@ -30,6 +59,11 @@
     --code-bg: rgb(55, 56, 62);
     --code-block-bg: rgb(46, 47, 52);
     --code-border: rgba(255, 255, 255, 0.09);
+
+    --curtain-bg: #131418;
+    --curtain-fg: rgb(233, 234, 238);
+    --curtain-rule: rgba(233, 234, 238, 0.14);
+    --curtain-mark-rule: rgb(233, 234, 238);
 
     color-scheme: dark;
   }
@@ -52,31 +86,75 @@ body {
 a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
+.skip-link {
+  position: absolute; left: 0.75rem; top: -3rem; z-index: 10;
+  padding: 0.55rem 0.8rem; border-radius: var(--radius);
+  background: var(--primary); color: var(--theme); font-size: 0.85rem;
+}
+.skip-link:focus { top: 0.75rem; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 h1, h2, h3 { line-height: 1.25; color: var(--primary); }
 
-.content { max-width: calc(var(--main-width) + var(--gap) * 2); margin: 0 auto; padding: var(--gap); }
+.content { width: 100%; max-width: calc(var(--main-width) + var(--gap) * 2); margin: 0 auto; padding: var(--gap); }
 main { flex: 1 0 auto; min-width: 0; padding-top: 0.5rem; padding-bottom: 2rem; }
 
 /* Home: profile on top, latest posts below */
 main.home { padding-top: 3.5rem; }
 
-/* Header / nav */
+/* profile + latest posts + post all share the 640px column via .content */
+
+/* Header / nav: brand, nav and theme toggle share the content column.
+   The bar is sticky; motion.js hides it on scroll-down and shows it on scroll-up. */
 .site-header {
-  position: relative;
-  padding: var(--gap) var(--gap) 0.5rem;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  background: var(--theme);
+  transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.25s ease;
+  border-bottom: 1px solid transparent;
 }
-.brand { position: absolute; left: var(--gap); display: inline-block; padding: 0.55rem 0; font-weight: 700; color: var(--primary); }
-.site-nav a { margin: 0 0.35rem; padding: 0.7rem 0.65rem; color: var(--secondary); }
+.site-header.is-stuck { border-bottom-color: var(--border); }
+.site-header.is-hidden { transform: translateY(-110%); }
+.site-header-inner {
+  max-width: calc(var(--main-width) + var(--gap) * 2);
+  margin: 0 auto;
+  padding: var(--gap) var(--gap) 0.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand { justify-self: start; display: inline-block; padding: 0.55rem 0; font-weight: 700; color: var(--primary); }
+.site-nav { display: flex; justify-content: center; }
+.site-nav a { margin: 0 0.1rem; padding: 0.7rem 0.65rem; color: var(--secondary); }
 .site-nav a:hover { color: var(--primary); }
+.site-nav a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+
+.theme-toggle {
+  justify-self: end;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; padding: 0;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+  color: var(--secondary); cursor: pointer;
+}
+.theme-toggle:hover { color: var(--primary); border-color: var(--border); }
+.theme-toggle svg { display: block; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+}
 
 @media (max-width: 560px) {
-  .site-header { flex-direction: column; align-items: center; gap: 0.1rem; padding-bottom: 0.25rem; }
-  .brand { position: static; }
+  .site-header-inner { grid-template-columns: 1fr auto; row-gap: 0; padding-bottom: 0.25rem; }
+  .brand { grid-column: 1; grid-row: 1; }
+  .theme-toggle { grid-column: 2; grid-row: 1; }
+  .site-nav { grid-column: 1 / -1; grid-row: 2; }
+  .site-nav a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
 /* Home profile (hugo-coder style) */
@@ -87,7 +165,7 @@ main.home { padding-top: 3.5rem; }
 }
 .profile-name { font-size: 2rem; margin: 1.25rem 0 0.25rem; font-weight: 700; }
 .profile-tagline { font-size: 1.15rem; font-weight: 400; color: var(--secondary); margin: 0; }
-.profile-bio { color: var(--secondary); margin-top: 0.75rem; }
+.profile-bio { color: var(--secondary); margin-top: 0.75rem; text-wrap: balance; }
 
 .social {
   list-style: none; display: flex; justify-content: center; gap: 0.4rem;
@@ -112,7 +190,11 @@ main.home { padding-top: 3.5rem; }
 .card-cover { display: block; width: 100%; height: auto; }
 .card-body { padding: 1rem 1.25rem 1.15rem; }
 .card-title { margin: 0 0 0.4rem; font-size: 1.2rem; }
-.card-brief { color: var(--secondary); margin: 0 0 0.6rem; font-size: 0.95rem; }
+.card-brief {
+  color: var(--secondary); margin: 0 0 0.6rem; font-size: 0.95rem;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden;
+}
 
 .meta { color: var(--secondary); font-size: 0.85rem; margin: 0; }
 .more { margin: 1.5rem 0 0; text-align: center; font-size: 0.95rem; }
@@ -120,14 +202,32 @@ main.home { padding-top: 3.5rem; }
 /* Single post */
 .back-link { display: inline-block; color: var(--secondary); font-size: 0.9rem; padding: 0.45rem 0.2rem; margin: -0.45rem 0 1.05rem -0.2rem; }
 .back-link:hover { color: var(--primary); }
+/* Post cover: the image is oversized inside a clipped frame so the
+   parallax translate never exposes an edge (motion.js drives yPercent). */
+.post-cover-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  margin: 0 0 1.5rem;
+  aspect-ratio: 1200 / 630;
+  background: var(--border);
+}
 .post-cover {
-  display: block; width: 100%; height: auto;
-  border-radius: var(--radius); margin: 0 0 1.5rem;
+  position: absolute;
+  top: -7%;
+  left: 0;
+  width: 100%;
+  height: 114%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
 }
 .post header { margin-bottom: 1.5rem; }
 .post h1 { font-size: 1.9rem; margin: 0 0 0.25rem; }
 .subtitle { color: var(--secondary); font-weight: 400; margin: 0.25rem 0 0.5rem; }
 
+.prose a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.prose a:hover { text-decoration-thickness: 2px; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius); }
 .prose h2 { margin-top: 2rem; }
 .prose code {
@@ -203,23 +303,35 @@ main.home { padding-top: 3.5rem; }
   border-radius: var(--radius);
   overflow: hidden;
   contain: inline-size;
+  background: var(--code-block-bg);
 }
 .codeblock pre {
   margin: 0; border: 0; border-radius: 0;
   background: var(--code-block-bg); color: #e6e6e6;
 }
+.codeblock-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 0.75rem; min-height: 2.25rem;
+  padding: 0 0.3rem 0 0.9rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: #9aa0a6; font: 500 0.7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+.codeblock-lang { text-transform: lowercase; }
 .codeblock .prompt { color: #8b909b; user-select: none; -webkit-user-select: none; }
 .copy-btn {
-  position: absolute; top: 7px; right: 7px; z-index: 2;
+  position: static; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; padding: 0; cursor: pointer;
-  background: var(--code-block-bg); border: 0; border-radius: 6px;
+  width: 32px; height: 32px; padding: 0; cursor: pointer;
+  background: transparent; border: 0; border-radius: 6px;
   color: #9aa0a6;
 }
-.copy-btn svg { opacity: 0.5; transition: opacity 0.15s, color 0.15s; }
+.copy-btn svg { opacity: 0.85; transition: opacity 0.15s, color 0.15s; }
 .codeblock:hover .copy-btn svg { opacity: 1; }
-.copy-btn:hover svg { color: #e6e6e6; }
+.copy-btn:hover svg { color: #f2f4f8; }
 .copy-btn.copied svg { color: #3fb950; opacity: 1; }
+.copy-btn.copy-failed svg { color: #f85149; opacity: 1; }
 .copy-btn .i-done { display: none; }
 .copy-btn.copied .i-copy { display: none; }
 .copy-btn.copied .i-done { display: inline; }
@@ -268,7 +380,7 @@ main.home { padding-top: 3.5rem; }
 
 /* list pages (e.g. /posts/) */
 .post-list { list-style: none; padding: 0; }
-.post-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.15rem 0; border-bottom: 1px solid var(--border); }
+.post-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.15rem 0; border-bottom: 1px solid var(--border); }
 .post-list li a { display: inline-block; padding: 0.55rem 0; }
 
 /* 404 */
@@ -283,26 +395,20 @@ main.center {
 
 /* Footer */
 .site-footer {
+  width: 100%;
   max-width: calc(var(--main-width) + var(--gap) * 2);
   margin: 0 auto; padding: 2rem var(--gap);
   color: var(--secondary); font-size: 0.85rem;
   border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 0.5rem 1.5rem;
 }
+.footer-nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.footer-nav a { color: var(--secondary); }
+.footer-nav a:hover { color: var(--primary); }
 
-/* Entrance */
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  main { animation: page-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-  .card, .post-nav-link, .tags li a { transition: border-color 0.15s, color 0.15s; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  main { animation: none; }
-}
+/* Hover transitions (the page entrance is driven by js/motion.js) */
+.card, .post-nav-link, .tags li a { transition: border-color 0.15s, color 0.15s; }
 
 /* ------------------------------------------------------------------
    Syntax highlighting (Chroma / monokai)
@@ -335,3 +441,102 @@ main.center {
 .chroma .gi { color: #a6e22e; }
 .chroma .gs { font-weight: bold; }
 .chroma .gu { color: #75715e; }
+
+/* ==================================================================
+   Motion layer (GSAP + Lenis). All hidden-until-revealed states are
+   gated behind html.anim, written by js/boot.js only when motion is
+   allowed, so no-JS and reduced-motion render the page complete.
+   ================================================================== */
+
+html.anim {
+  scroll-padding-top: 96px;
+}
+
+/* Page-transition curtain: hidden by default; motion.js lowers it over the
+   current page, swaps the content in place (soft navigation, no reload) and
+   lifts the same sheet off the top. A script failure can never cover the page. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: center;
+  background: var(--curtain-bg);
+  color: var(--curtain-fg);
+  border-bottom: 1px solid var(--curtain-rule);
+  box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  will-change: transform;
+}
+.curtain-mark {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+.curtain-mark::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 2px;
+  margin: 0.65rem auto 0;
+  background: var(--curtain-mark-rule);
+  transform-origin: left center;
+  animation: curtain-rule 0.5s cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes curtain-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Same-document View Transitions (theme toggle sweep): no default cross-fade.
+   Cross-document view transitions are intentionally NOT enabled: the curtain
+   owns page changes, and navigation:auto would freeze the frame and cut it. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Scroll progress */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  z-index: 70;
+  pointer-events: none;
+  background: transparent;
+}
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Header: sticky + hide on scroll down (class toggled by motion.js) */
+html.anim .site-header { top: 0; }
+.site-header.is-hidden { transform: translateY(-110%); }
+.site-header.is-stuck { border-bottom-color: var(--border); }
+
+/* SplitText lines */
+.split-line { display: block; }
+.split-char { display: inline-block; will-change: transform; }
+
+/* Heading reveal accent */
+html.anim .prose > h2,
+html.anim .prose > h3 { will-change: transform, opacity; }
+
+/* Theme toggle sweep: the circular clip is animated in header.html on
+   ::view-transition-new(root); nothing else about the transition is themed. */
+
+@media (prefers-reduced-motion: reduce) {
+  html.anim .page-curtain { display: none !important; }
+  .scroll-progress { display: none; }
+  .site-header { transition: none; }
+  .site-header.is-hidden { transform: none; }
+}

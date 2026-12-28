@@ -232,7 +232,13 @@ function copyTexts() {
 function animationState() {
   const main = document.querySelector('main');
   const cs = getComputedStyle(main);
-  return { name: cs.animationName, duration: cs.animationDuration };
+  return {
+    name: cs.animationName,
+    duration: cs.animationDuration,
+    anim: document.documentElement.classList.contains('anim'),
+    gsap: typeof window.gsap !== 'undefined',
+    lenis: typeof window.Lenis !== 'undefined',
+  };
 }
 
 function postStructure() {
@@ -405,7 +411,7 @@ async function main() {
     await cdp.send('Emulation.clearDeviceMetricsOverride');
 
     const anim = await evaluate(cdp, animationState);
-    check('entrance animation present', anim.name === 'page-in', `${anim.name} ${anim.duration}`);
+    check('motion layer active', anim.anim && anim.gsap && anim.lenis, JSON.stringify(anim));
   }
 
   // Interaction tests on the post page
@@ -486,8 +492,9 @@ async function main() {
   await cdp.send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
   });
-  const motion = await evaluate(cdp, () => getComputedStyle(document.querySelector('main')).animationName);
-  check('reduced motion disables animation', motion === 'none', motion);
+  await sleep(250); // the motion layer listens for the media change event
+  const motion = await evaluate(cdp, () => ({ anim: document.documentElement.classList.contains('anim') }));
+  check('reduced motion disables motion layer', motion.anim === false, JSON.stringify(motion));
   await cdp.send('Emulation.setEmulatedMedia', { features: [] });
 
   // 404

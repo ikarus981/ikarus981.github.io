@@ -1,10 +1,10 @@
 {{ define "main" }}
 <h1>{{ .Title }}</h1>
 <ul class="post-list">
-  {{ range .Pages }}
+  {{ range .Data.Terms.Alphabetical }}
     <li>
-      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-      <span class="meta">{{ len .Pages }}</span>
+      <a href="{{ .Page.RelPermalink }}">{{ .Page.Data.Term | default .Page.Title }}</a>
+      <span class="meta">{{ .Count }}</span>
     </li>
   {{ end }}
 </ul>

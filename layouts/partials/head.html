@@ -3,6 +3,14 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1e20">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  })();
+</script>
 
 {{- $title := site.Title -}}
 {{- if not .IsHome }}{{ $title = printf "%s · %s" .Title site.Title }}{{ end -}}
@@ -67,6 +75,14 @@
 {{- end }}
 
 {{ partial "css.html" . }}
+
+{{- /* Motion layer: boot flags before first paint, then vendor + site script */ -}}
+<script src="{{ "js/boot.js" | relURL }}"></script>
+<script src="{{ "vendor/gsap.min.js" | relURL }}" defer></script>
+<script src="{{ "vendor/ScrollTrigger.min.js" | relURL }}" defer></script>
+<script src="{{ "vendor/SplitText.min.js" | relURL }}" defer></script>
+<script src="{{ "vendor/lenis.min.js" | relURL }}" defer></script>
+<script src="{{ "js/motion.js" | relURL }}" defer></script>
 
 {{- if .IsPage }}
 <script type="application/ld+json">

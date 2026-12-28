@@ -4,8 +4,11 @@
   {{ partial "head.html" . }}
 </head>
 <body>
+  <div class="page-curtain" id="page-curtain" aria-hidden="true"><span class="curtain-mark">{{ site.Title }}</span></div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <a class="skip-link" href="#main">Skip to content</a>
   {{ partial "header.html" . }}
-  <main class="content{{ if .IsHome }} home{{ end }}">
+  <main id="main" class="content{{ if .IsHome }} home{{ end }}">
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}

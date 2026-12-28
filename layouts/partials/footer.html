@@ -1,5 +1,10 @@
 <footer class="site-footer">
   <span>© {{ now.Year }} {{ site.Title }}</span>
+  <nav class="footer-nav" aria-label="Elsewhere">
+    <a href="{{ "/posts/" | relURL }}">Posts</a>
+    <a href="{{ "/about/" | relURL }}">About</a>
+    {{- range site.Params.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label | default .name }}</a>{{ end }}
+  </nav>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="Image preview">
@@ -20,16 +25,51 @@
     }).join('\n');
   }
 
-  document.querySelectorAll('.codeblock').forEach(function (block) {
-    var btn = block.querySelector('.copy-btn');
-    var code = block.querySelector('pre code');
-    if (!btn || !code) return;
-    btn.addEventListener('click', function () {
-      navigator.clipboard.writeText(codeText(code)).then(function () {
-        btn.classList.add('copied');
-        setTimeout(function () { btn.classList.remove('copied'); }, 1500);
-      });
+  // navigator.clipboard only exists in a secure context (https or localhost).
+  // The site is also served over plain http on a LAN address, so fall back to
+  // the legacy execCommand("copy") path with a throwaway textarea.
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
     });
+  }
+
+  function flash(btn, ok) {
+    btn.classList.add(ok ? 'copied' : 'copy-failed');
+    setTimeout(function () {
+      btn.classList.remove('copied', 'copy-failed');
+    }, 1500);
+  }
+
+  // Delegated: page swaps replace .codeblock nodes without reloading scripts.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.codeblock .copy-btn');
+    if (!btn) return;
+    var block = btn.closest('.codeblock');
+    var code = block && block.querySelector('pre code');
+    if (!code) return;
+    copyText(codeText(code)).then(
+      function () { flash(btn, true); },
+      function () { flash(btn, false); }
+    );
   });
 </script>
 
