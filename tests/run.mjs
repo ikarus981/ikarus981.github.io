@@ -358,6 +358,32 @@ async function main() {
   check('hugo build exits 0', build.status === 0, build.status);
   check('hugo build has no warnings', buildErrors === '', buildErrors);
 
+  // CTF image bundles: every markdown reference resolves to a file in the
+  // page bundle, no orphan images, numeric order matches filename order and
+  // names zero-pad once a bundle goes past nine images.
+  currentPage = 'ctf images';
+  {
+    const ctfRoot = path.join(ROOT, 'content/ctf');
+    const imgProblems = [];
+    for (const md of fs.readdirSync(ctfRoot, { recursive: true })) {
+      if (!md.endsWith('index.md')) continue;
+      const dir = path.join(ctfRoot, md, '..');
+      const src = fs.readFileSync(path.join(ctfRoot, md), 'utf8');
+      const refs = [...src.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)].map((m) => m[1]);
+      const files = fs
+        .readdirSync(dir)
+        .filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
+        .sort();
+      for (const ref of refs) if (!files.includes(ref)) imgProblems.push(`${md}: missing ${ref}`);
+      for (const f of files) if (!refs.includes(f)) imgProblems.push(`${md}: unused ${f}`);
+      if (files.length > 9 && !files.every((f) => /img-\d{2,}\./.test(f)))
+        imgProblems.push(`${md}: names must be zero padded`);
+      const nums = refs.map((r) => Number((r.match(/\d+/) || [])[0] || 0));
+      if (nums.some((n, i) => i > 0 && n <= nums[i - 1])) imgProblems.push(`${md}: refs not in order`);
+    }
+    check('ctf image bundles resolve and stay ordered', imgProblems.length === 0, imgProblems.join('; '));
+  }
+
   const server = await serve(PUBLIC);
   const base = `http://127.0.0.1:${server.address().port}`;
   const { proc, userDir, wsUrl } = await launchChrome();

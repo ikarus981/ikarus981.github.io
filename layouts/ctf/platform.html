@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $items := .RegularPages -}}
+{{- $items := .RegularPages.ByDate.Reverse -}}
 <a class="back-link" href="{{ "/ctf/" | relURL }}">← CTF</a>
 <header class="ctf-head-block">
   <h1 class="ctf-title">{{ .Title }}</h1>
