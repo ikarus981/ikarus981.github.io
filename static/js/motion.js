@@ -280,6 +280,7 @@
     ScrollTrigger.refresh();
     if (window.__scrollUI) window.__scrollUI(window.scrollY);
     if (lenis) lenis.resize();
+    try { document.dispatchEvent(new CustomEvent('ikarus:mount')); } catch (e) {}
   }
 
   function init() {

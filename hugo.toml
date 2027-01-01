@@ -31,9 +31,13 @@ copyright = 'ikarus981'
     url = '/posts/'
     weight = 10
   [[menu.main]]
+    name = 'CTF'
+    url = '/ctf/'
+    weight = 15
+  [[menu.main]]
     name = 'About'
     url = '/about/'
-    weight = 15
+    weight = 20
 
 [outputs]
   home = ['HTML']

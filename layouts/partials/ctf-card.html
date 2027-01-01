@@ -1,0 +1,24 @@
+{{- $page := . -}}
+{{- $hay := slice $page.Title -}}
+{{- with $page.Params.os }}{{ $hay = $hay | append . }}{{ end -}}
+{{- with $page.Params.difficulty }}{{ $hay = $hay | append . }}{{ end -}}
+{{- with $page.Params.techniques }}{{ range . }}{{ $hay = $hay | append . }}{{ end }}{{ end -}}
+{{- with $page.Params.summary }}{{ $hay = $hay | append . }}{{ end -}}
+{{- if not $page.Params.summary }}{{ $hay = $hay | append ($page.Summary | plainify) }}{{ end -}}
+{{- $search := delimit $hay " " | lower -}}
+<article class="card ctf-card" data-search="{{ $search }}">
+  <a class="card-link" href="{{ $page.RelPermalink }}">
+    <div class="card-body">
+      <div class="ctf-head">
+        <h2 class="card-title">{{ $page.Title }}</h2>
+        {{- with $page.Params.difficulty }}<span class="ctf-diff ctf-{{ . | lower }}"><i aria-hidden="true"></i>{{ . }}</span>{{ end -}}
+      </div>
+      <p class="ctf-brief">{{ $page.Params.summary | default ($page.Summary | plainify) | truncate 200 }}</p>
+      <p class="ctf-meta">
+        {{- with $page.Params.os }}<span class="ctf-os">{{ . }}</span>{{ end -}}
+        <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format "Jan 2, 2006" }}</time>
+        {{- with $page.Params.techniques }}<span class="ctf-tech">{{ delimit . " · " }}</span>{{ end -}}
+      </p>
+    </div>
+  </a>
+</article>

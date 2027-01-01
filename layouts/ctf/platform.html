@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{- $items := .RegularPages -}}
+<a class="back-link" href="{{ "/ctf/" | relURL }}">← CTF</a>
+<header class="ctf-head-block">
+  <h1 class="ctf-title">{{ .Title }}</h1>
+  {{ with .Content }}<div class="ctf-intro">{{ . }}</div>{{ end }}
+  {{- if $items }}<p class="ctf-intro">Search matches the name, the operating system, the difficulty and the techniques of each writeup.</p>{{ end }}
+</header>
+
+{{- if $items }}
+<div class="ctf-toolbar" role="search">
+  <label class="ctf-search-field" for="ctf-search">
+    <svg class="ctf-search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+    <input id="ctf-search" class="ctf-search" type="search" name="q" placeholder="Filter by name, OS, difficulty, technique…" autocomplete="off" spellcheck="false" aria-controls="ctf-results">
+    <button class="ctf-search-clear" id="ctf-search-clear" type="button" aria-label="Clear filter" hidden>×</button>
+  </label>
+  <p class="ctf-count" id="ctf-count" aria-live="polite">{{ len $items }} {{ if eq (len $items) 1 }}writeup{{ else }}writeups{{ end }}</p>
+</div>
+
+<div class="cards ctf-list" id="ctf-results">
+  {{ range $items }}
+    {{ partial "ctf-card.html" . }}
+  {{ end }}
+</div>
+<p class="ctf-empty" id="ctf-empty" hidden>No writeup matches “<span class="ctf-empty-q"></span>”.</p>
+{{- else }}
+<p class="ctf-empty-plain">Nothing published here yet.</p>
+{{- end }}
+{{ end }}

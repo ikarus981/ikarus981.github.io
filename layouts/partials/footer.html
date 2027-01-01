@@ -2,6 +2,7 @@
   <span>© {{ now.Year }} {{ site.Title }}</span>
   <nav class="footer-nav" aria-label="Elsewhere">
     <a href="{{ "/posts/" | relURL }}">Posts</a>
+    <a href="{{ "/ctf/" | relURL }}">CTF</a>
     <a href="{{ "/about/" | relURL }}">About</a>
     {{- range site.Params.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label | default .name }}</a>{{ end }}
   </nav>

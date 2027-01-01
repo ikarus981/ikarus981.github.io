@@ -1,0 +1,29 @@
+{{ define "main" }}
+{{- $platforms := .Sections.ByWeight -}}
+<a class="back-link" href="{{ "/" | relURL }}">← Home</a>
+<header class="ctf-head-block">
+  <h1 class="ctf-title">{{ .Title }}</h1>
+  {{ with .Content }}<div class="ctf-intro">{{ . }}</div>{{ end }}
+</header>
+
+{{- if $platforms }}
+<div class="cards ctf-platforms">
+  {{ range $platforms }}
+  {{- $n := len .RegularPages -}}
+  <article class="card ctf-plat">
+    <a class="card-link" href="{{ .RelPermalink }}">
+      <div class="card-body">
+        <div class="ctf-head">
+          <h2 class="card-title">{{ .Title }}</h2>
+          <span class="ctf-count-pill">{{ $n }} {{ if eq $n 1 }}writeup{{ else }}writeups{{ end }}</span>
+        </div>
+        <p class="ctf-brief">{{ .Content | plainify | truncate 170 }}</p>
+      </div>
+    </a>
+  </article>
+  {{ end }}
+</div>
+{{- else }}
+<p class="ctf-empty-plain">Nothing published here yet.</p>
+{{- end }}
+{{ end }}
